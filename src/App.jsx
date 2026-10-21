@@ -25,6 +25,7 @@ function App() {
   const [endScore, setEndScore] = useState("");
   const [isSeeking, setIsSeeking] = useState(false);
 
+  // デザイン変更ボタンを押した時
   const handleDesignToggle = () => {
     const link = document.getElementById("app-stylesheet");
     if (!link) return;
@@ -132,6 +133,7 @@ function App() {
     return () => clearInterval(intervalRef.current);
   }, [playerReady, isSeeking]);
 
+  // 再生停止ボタンを押した時
   const handlePlayPause = () => {
     if (!playerRef.current) return;
     if (isPlaying) {
@@ -141,6 +143,7 @@ function App() {
     }
   };
 
+  // +60ボタンなどを押した時
   const handleSeek = (seconds) => {
     if (!playerRef.current) return;
     const cur = playerRef.current.getCurrentTime();
@@ -150,12 +153,14 @@ function App() {
     setCurrentTime(newTime);
   };
 
+  // 再生スピード変化ボタンを押した時
   const handleSpeed = (speed) => {
     if (!playerRef.current) return;
     playerRef.current.setPlaybackRate(speed);
     setPlaybackRate(speed);
   };
 
+  // ミュートボタンを押した時
   const handleMuteToggle = () => {
     if (!playerRef.current) return;
     if (isMuted) {
@@ -167,14 +172,17 @@ function App() {
     }
   };
 
+  // 開始時間記録ボタンを押した時
   const handlePickStart = () => {
     if (playerRef.current) setStartTime(playerRef.current.getCurrentTime());
   };
 
+  // 終了時間記録ボタンを押した時
   const handlePickEnd = () => {
     if (playerRef.current) setEndTime(playerRef.current.getCurrentTime());
   };
 
+  // 移動ボタンを押した時
   const handleMove = (time) => {
     if (playerRef.current) {
       playerRef.current.seekTo(time, true);
@@ -182,6 +190,7 @@ function App() {
     }
   };
 
+  // 80(秒)を1:20にする関数
   const formatTime = (seconds) => {
     const totalSeconds = Math.floor(seconds);
     const minutes = Math.floor(totalSeconds / 60);
