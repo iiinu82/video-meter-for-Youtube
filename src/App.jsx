@@ -1,13 +1,29 @@
 import { useRef, useState, useEffect } from "react";
 
+const extractVideoId = (url) => {
+  const patterns = [
+    /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/,
+    /^([a-zA-Z0-9_-]{11})$/,
+  ];
+  for (const p of patterns) {
+    const m = url.match(p);
+    if (m) return m[1];
+  }
+  return null;
+};
+
+// ショートカット等から ?url= で渡された動画
+const sharedUrl = new URLSearchParams(window.location.search).get("url") || "";
+const sharedId = extractVideoId(sharedUrl.trim()) || "";
+
 function App() {
   const [isAltDesign, setIsAltDesign] = useState(false);
   const playerRef = useRef(null);
   const containerRef = useRef(null);
   const intervalRef = useRef(null);
 
-  const [videoId, setVideoId] = useState("");
-  const [urlInput, setUrlInput] = useState("");
+  const [videoId, setVideoId] = useState(sharedId);
+  const [urlInput, setUrlInput] = useState(sharedUrl);
   const [currentTime, setCurrentTime] = useState(0);
   const [startTime, setStartTime] = useState(0);
   const [endTime, setEndTime] = useState(0);
@@ -19,7 +35,7 @@ function App() {
   const [playerReady, setPlayerReady] = useState(false);
 
   const [showModal, setShowModal] = useState(false);
-  const [videoName, setVideoName] = useState("");
+  const [videoName, setVideoName] = useState(sharedId);
   const [memo, setMemo] = useState("");
   const [startScore, setStartScore] = useState("");
   const [endScore, setEndScore] = useState("");
@@ -38,7 +54,7 @@ function App() {
   // YouTube URL から動画IDを抽出
   const extractVideoId = (url) => {
     const patterns = [
-      /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/,
+      /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/,
       /^([a-zA-Z0-9_-]{11})$/,
     ];
     for (const p of patterns) {
@@ -57,6 +73,12 @@ function App() {
       alert("YouTubeのURLを正しく入力してください");
     }
   };
+
+  useEffect(() => {
+    if (window.location.search) {
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+  }, []);
 
   // YouTube IFrame API の読み込みとプレーヤー初期化
   useEffect(() => {
